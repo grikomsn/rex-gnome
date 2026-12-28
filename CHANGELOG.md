@@ -2,7 +2,8 @@
 
 ## Unreleased
 
-- Use System Colors, in Settings > Interface. The window takes the colors of libadwaita in place of the theme's, so it follows the accent color, high contrast, and your own `gtk.css`. Terminals show the same background. It is off by default.
+- Use System Colors, in Settings > Interface. The window takes the colors of libadwaita in place of the theme's, so it follows the accent color, high contrast, and your own `gtk.css`. Terminals show the same background, and programs that ask for the background color learn it. It is off by default.
+- The `client.setting.interface.appearance.system_colors` action turns Use System Colors on and off.
 
 ## 0.1.1 - 2026-12-13
 

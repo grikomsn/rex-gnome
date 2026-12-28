@@ -168,6 +168,13 @@ window.rex-window .sidebar-pane {
   border-width: @active_border_width@;
 }
 
+/* Never on screen. The app reads the color of a pane from it, which only GTK
+   knows when it comes from the system. */
+
+.pane-color {
+  color: @pane@;
+}
+
 /* A header that isn't always shown lies over the top of the terminal. */
 
 .pane-header.over {

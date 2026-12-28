@@ -226,14 +226,11 @@ fn css(theme: &TerminalTheme, look: &Look) -> String {
     // The surface of a pane without the focus, part of the way to the
     // window's color.
     let inactive_surface = match canvas {
-        Some(canvas) => {
-            let canvas = Rgb::new(
-                (canvas.red() * 255.0) as u8,
-                (canvas.green() * 255.0) as u8,
-                (canvas.blue() * 255.0) as u8,
-            );
-            hex(mix(canvas, theme.background, look.inactive_surface.clamp(0.0, 1.0)))
-        }
+        Some(canvas) => hex(mix(
+            theme::from_rgba(&canvas),
+            theme.background,
+            look.inactive_surface.clamp(0.0, 1.0),
+        )),
         // Only GTK knows the system's colors, so it mixes them.
         None => format!(
             "color-mix(in srgb, {} {:.0}%, {})",
@@ -244,21 +241,18 @@ fn css(theme: &TerminalTheme, look: &Look) -> String {
     };
     let active_border = match &look.active_border {
         Some((color, opacity)) => {
-            let color = match color.as_str() {
-                "red" => theme.ansi[1],
-                "green" => theme.ansi[2],
-                "yellow" => theme.ansi[3],
-                "blue" => theme.ansi[4],
-                "magenta" => theme.ansi[5],
-                "cyan" => theme.ansi[6],
-                "text" => theme.foreground,
-                _ => theme.ansi[4],
-            };
-            // The default themes have their own accent.
-            if color == theme.ansi[4] && look.active_border.as_ref().is_some_and(|(name, _)| name == "accent") {
-                format!("alpha({}, {opacity:.2})", tokens.accent)
-            } else {
-                rgba(color, *opacity)
+            let theme_color = |color: Rgb| rgba(color, *opacity);
+            match color.as_str() {
+                "red" => theme_color(theme.ansi[1]),
+                "green" => theme_color(theme.ansi[2]),
+                "yellow" => theme_color(theme.ansi[3]),
+                "blue" => theme_color(theme.ansi[4]),
+                "magenta" => theme_color(theme.ansi[5]),
+                "cyan" => theme_color(theme.ansi[6]),
+                "text" if !look.system_colors => theme_color(theme.foreground),
+                "text" => format!("alpha({}, {opacity:.2})", tokens.text),
+                // The default themes, and the system, have their own accent.
+                _ => format!("alpha({}, {opacity:.2})", tokens.accent),
             }
         }
         None => tokens.pane_border_focused.clone(),
@@ -389,6 +383,14 @@ mod tests {
         // The theme and its tint make no difference.
         let untinted = Look { tint: false, ..look };
         assert_eq!(system, css(&theme::default_for(true), &untinted));
+        for name in ["accent", "text"] {
+            let bordered = Look {
+                active_border: Some((name.to_owned(), 0.5)),
+                ..untinted.clone()
+            };
+            let bordered = css(&theme::default_for(true), &bordered);
+            assert!(bordered.contains("border-color: alpha(var(--") && !bordered.contains("rgba(230, 237, 243"));
+        }
     }
 
     #[test]

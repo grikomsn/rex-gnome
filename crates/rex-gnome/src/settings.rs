@@ -588,9 +588,9 @@ pub static DEFS: &[SettingDef] = &[
         tint
     ),
     flag!(
-        "",
+        "interface.appearance.system_colors",
         "Use System Colors",
-        "The window looks like other apps on this desktop, and the theme colors only the text in the terminals.",
+        "The window and the terminals look like other apps on this desktop. The theme colors only the text in the terminals.",
         APPEARANCE,
         "system-colors",
         system_colors

@@ -1661,6 +1661,41 @@ def test_sidebar_and_hosts(h):
     h.until("the session to collapse", lambda: session_id in h.state()["collapsed"])
     h.do("session.expand")
     h.until("the session to expand", lambda: session_id not in h.state()["collapsed"])
+
+    # Hosts from the server's list. One is at a socket path, as at the near
+    # end of an SSH forward, and has an empty host list of its own.
+    remote = os.path.join(h.dir, "forward.sock")
+    h.start_server("forward-server", remote, "forward-state")
+    listed = {"forwarded": f"unix://{remote}", "switched-off": "http://127.0.0.1:1"}
+    ids = [h.api("hosts.put", {"host": {"label": label, "endpoints": [address]}})["host"]["id"]
+           for label, address in listed.items()]
+
+    def host_states():
+        return {host["label"]: (host["local"], host["state"]) for host in h.state()["hosts"]}
+
+    try:
+        h.until("the forwarded host to connect", lambda: host_states()["forwarded"][1] == "connected")
+        # Its list must not take the place of this server's.
+        time.sleep(1)
+        states = host_states()
+        expect(set(states) == {"This Computer", *listed}, f"hosts went missing: {states}")
+        expect(states["This Computer"][0] and not states["forwarded"][0], "a listed host counts as this computer")
+
+        # Space sets a host apart from the row above it.
+        def gaps():
+            rows = h.state()["sidebar_rows"]
+            return {row["text"]: round(row["bounds"][1] - above["bounds"][1] - above["bounds"][3])
+                    for above, row in zip(rows, rows[1:])}
+
+        h.until("16 pixels above each listed host, and none above other rows",
+                lambda: (found := gaps()) and set(listed) <= set(found)
+                and all(gap == (16 if text in listed else 0) for text, gap in found.items()))
+        h.shot("sidebar-hosts")
+    finally:
+        for host_id in ids:
+            h.api("hosts.remove", {"id": host_id})
+        h.stop("forward-server")
+    h.until("the removed hosts to go", lambda: set(host_states()) == {"This Computer"})
     h.do("client.sidebar.toggle")
     h.until("the sidebar to close", lambda: not h.state()["sidebar"])
 

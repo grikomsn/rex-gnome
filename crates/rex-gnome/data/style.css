@@ -3,7 +3,10 @@ window.rex-window {
   color: @text@;
 }
 
-window.rex-window .sidebar-pane {
+/* Only the window's own sidebar: libadwaita's class is also on the one in
+   Settings, which keeps the colors of its dialog. */
+
+window.rex-window overlay-split-view .sidebar-pane {
   background-color: @sidebar@;
   color: @text@;
 }
@@ -316,18 +319,37 @@ rex-pane-layout.compact .pane:not(.floating) {
   outline: none;
 }
 
+/* Space sets each host apart from the rows of the one before. */
+
+.sidebar-list row.sidebar-host-row:not(:first-child) {
+  margin-top: 16px;
+}
+
 .sidebar-host {
   min-height: 25px;
-  padding: 4px 8px;
+  padding: 4px 10px;
   font-size: 0.92em;
   font-weight: 500;
 }
 
 .sidebar-session {
-  padding: 10px 8px 3px;
+  padding: 10px 10px 3px;
   font-size: 0.85em;
   font-weight: 500;
   color: @text_secondary@;
+}
+
+/* A host's first session belongs to the host above it. */
+
+.sidebar-list row.sidebar-host-row + row .sidebar-session {
+  padding-top: 4px;
+}
+
+/* The icons are as large as a tab's, so that the names line up. */
+
+.sidebar-host > image,
+.sidebar-action > image {
+  -gtk-icon-size: 14px;
 }
 
 .sidebar-tab {

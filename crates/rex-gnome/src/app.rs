@@ -3292,6 +3292,7 @@ fn sidebar_host_row(label: &str, state: &str, connected: bool) -> (gtk::ListBoxR
     new_session.set_visible(connected);
     content.append(&new_session);
     let row = gtk::ListBoxRow::new();
+    row.add_css_class("sidebar-host-row");
     row.set_child(Some(&content));
     (row, new_session)
 }

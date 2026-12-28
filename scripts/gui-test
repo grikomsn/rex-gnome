@@ -2092,6 +2092,9 @@ def test_toolbar_menu(h):
                and "Pane Style › Compact" not in marks, f"the marks are not as expected: {marks}")
         choose("New Tab")
         h.until("the menu to open a tab", lambda: h.tabs(session_id)[0] == 2)
+        # The next click goes after the last tab, so the toolbar must show it.
+        h.until("the new tab in the toolbar", lambda: len(h.state()["tab_bounds"]) == 2)
+        time.sleep(0.2)
 
         on_toolbar()
         choose("Customize View › Pane Style › Compact")
@@ -2202,7 +2205,10 @@ def test_pane_and_host_menus(h):
         expect("Restore Pane" in labels and "Zoom Pane" not in labels, f"a zoomed pane can't be restored: {labels}")
         expect(dimmed() == ["Split Right", "Split Down"], f"dimmed when zoomed: {dimmed()}")
         choose("Restore Pane")
-        h.until("both panes", lambda: h.pane(first)["on_screen"])
+        # The next click goes on the header of the second pane, so the pane
+        # must be back beside the first.
+        h.until("both panes", lambda: h.pane(first)["on_screen"]
+                and h.pane(second)["bounds"][0] > h.pane(first)["bounds"][0] + 100)
 
         on_header(second)
         choose("Float Pane")
